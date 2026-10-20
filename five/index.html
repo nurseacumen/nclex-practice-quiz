@@ -50,8 +50,8 @@
     <p>Enter your email and the access code your instructor gave you to begin.</p>
     <input type="email" id="email" placeholder="Your email" autocomplete="email">
     <input type="password" id="code" placeholder="Access code" autocomplete="off">
-    <button id="unlockBtn">START QUIZ</button>
-    <button id="recoverBtn" type="button">RESUME PREVIOUS ATTEMPT</button>
+    <button id="recoverBtn" type="button" style="background:#043E7D;margin-top:10px;font-weight:800">RESUME PREVIOUS ATTEMPT</button>
+    <button id="unlockBtn" type="button" style="background:#777;margin-top:12px">START A BRAND NEW QUIZ</button>
     <div id="recoveryOptions"></div>
     <div id="gateError" style="display:none"></div>
   </div>
@@ -153,7 +153,7 @@ document.getElementById('recoverBtn').onclick = async () => {
   try {
     const data = await recoveryRequest('list',code,email);
     if (!data.sessions.length) {
-      options.textContent = 'No recoverable 5 question attempts were found from the past seven days.';
+      options.textContent = 'No previous 5 question attempts were found from the past seven days.';
       return;
     }
     const heading = document.createElement('p');
@@ -256,6 +256,7 @@ function render(questions) {
 }
 
 document.getElementById('unlockBtn').onclick = () => {
+  if (!window.confirm('This starts a NEW set of questions. To restore your earlier answers, click Cancel and then RESUME PREVIOUS ATTEMPT. Start a new quiz?')) return;
   gateError.style.display = 'none';
   const email = emailInput.value.trim().toLowerCase();
   if (!email || !emailInput.checkValidity()) {
@@ -265,7 +266,7 @@ document.getElementById('unlockBtn').onclick = () => {
   }
   start(codeInput.value.trim(), email);
 };
-[codeInput, emailInput].forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('unlockBtn').click(); }));
+[codeInput, emailInput].forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('recoverBtn').click(); }));
 </script>
 </body>
 </html>
