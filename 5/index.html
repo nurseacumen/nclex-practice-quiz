@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NCLEX Practice Quiz — 5 Questions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --nac-navy: #043E7D;
+    --nac-blue: #046EC4;
+    --nac-orange: #FF914D;
+    --nac-white: #FFFFFF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', sans-serif; background: #f4f6f8; color: #1a2733; line-height: 1.6; min-height: 100vh; }
+  .container { max-width: 760px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.5rem; margin-bottom: 4px; color: var(--nac-navy); }
+  .subtitle { color: #5a6b7b; margin-bottom: 28px; font-size: 0.95rem; }
+  #gate { max-width: 420px; margin: 80px auto 0; background: var(--nac-white); border-radius: 12px; padding: 32px; box-shadow: 0 2px 12px rgba(4,62,125,0.15); border-top: 6px solid var(--nac-orange); }
+  #gate h2 { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.2rem; margin-bottom: 8px; color: var(--nac-navy); }
+  #gate p { color: #5a6b7b; margin-bottom: 16px; font-size: 0.9rem; }
+  #code, #email { width: 100%; padding: 12px; border: 1px solid #c4cdd5; border-radius: 8px; font-size: 1rem; margin-bottom: 12px; font-family: 'Open Sans', sans-serif; }
+  #code:focus, #email:focus { outline: 2px solid var(--nac-blue); border-color: var(--nac-blue); }
+  #gate button { width: 100%; padding: 12px; background: var(--nac-orange); color: var(--nac-white); border: none; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; font-family: 'Montserrat', sans-serif; letter-spacing: 0.02em; transition: background 0.15s; }
+  #gate button:hover { background: #e97e3a; }
+  #gateError { color: #b02a37; font-size: 0.88rem; margin-top: 8px; }
+  .question { background: var(--nac-white); border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 1px 6px rgba(4,62,125,0.1); border-left: 4px solid var(--nac-blue); }
+  .qnum { font-family: 'Montserrat', sans-serif; font-size: 0.78rem; font-weight: 700; color: var(--nac-orange); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+  .stem { font-size: 1rem; margin-bottom: 14px; color: #1a2733; }
+  .option { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 8px; cursor: pointer; transition: background 0.15s; }
+  .option:hover { background: #EAF2FA; }
+  .option input { margin-top: 5px; accent-color: var(--nac-blue); flex-shrink: 0; }
+  .option span { font-size: 0.95rem; }
+  #done { display: none; text-align: center; background: var(--nac-navy); color: var(--nac-white); border-radius: 12px; padding: 40px 24px; box-shadow: 0 2px 12px rgba(4,62,125,0.2); margin-bottom: 24px; }
+  #done h2 { font-family: 'Montserrat', sans-serif; margin-bottom: 8px; }
+  #done p { color: rgba(255,255,255,0.85); }
+  .footer { margin-top: 32px; text-align: center; color: #8a97a3; font-size: 0.8rem; }
+  .brandbar { background: var(--nac-navy); color: var(--nac-white); font-family: 'Montserrat', sans-serif; font-weight: 600; text-align: center; padding: 10px 16px; font-size: 0.9rem; letter-spacing: 0.03em; }
+  .brandbar span { color: var(--nac-orange); }
+</style>
+</head>
+<body>
+<div class="brandbar">Nurse Acumen <span>Coaching</span></div>
+<div class="container">
+  <div id="gate">
+    <h2>Practice Quiz</h2>
+    <p>Enter your email and the access code your instructor gave you to begin.</p>
+    <input type="email" id="email" placeholder="Your email" autocomplete="email">
+    <input type="password" id="code" placeholder="Access code" autocomplete="off">
+    <button id="recoverBtn" type="button" style="background:#043E7D;margin-top:10px;font-weight:800">RESUME PREVIOUS ATTEMPT</button>
+    <button id="unlockBtn" type="button" style="background:#777;margin-top:12px">START A BRAND NEW QUIZ</button>
+    <div id="recoveryOptions"></div>
+    <div id="gateError" style="display:none"></div>
+  </div>
+
+  <div id="quiz" style="display:none">
+    <h1>NCLEX Practice Quiz</h1>
+    <div class="subtitle">5 questions &middot; Fresh set each attempt &middot; No results shown</div>
+    <div id="questions"></div>
+    <div id="done">
+      <h2>Quiz complete</h2>
+      <p>You've answered all questions. You can close this page.</p>
+    </div>
+    <div class="footer">Practice quiz &middot; For review purposes only</div>
+  </div>
+</div>
+
+<script>
+const API = 'https://lkthfijagdxdqjaqclky.supabase.co/functions/v1/quiz-v2';
+const QUIZ_KEY = 'five';
+const COUNT = 5;
+const gate = document.getElementById('gate');
+const quizEl = document.getElementById('quiz');
+const codeInput = document.getElementById('code');
+const emailInput = document.getElementById('email');
+const gateError = document.getElementById('gateError');
+let currentQuestions = [];
+let attemptToken = '';
+let accessCode = '';
+let learnerEmail = '';
+
+function deviceId() {
+  let id = localStorage.getItem('quizDeviceId');
+  if (!id) {
+    id = crypto.randomUUID();
+    localStorage.setItem('quizDeviceId', id);
+  }
+  return id;
+}
+
+async function start(code, email) {
+  const res = await fetch(API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code, email, deviceId: deviceId(), quizKey: QUIZ_KEY, count: COUNT })
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    gateError.textContent = data.message || data.error || 'Something went wrong.';
+    gateError.style.display = 'block';
+    return;
+  }
+  currentQuestions = data.questions;
+  attemptToken = data.attemptToken;
+  accessCode = code;
+  learnerEmail = email;
+  render(currentQuestions);
+  gate.style.display = 'none';
+  quizEl.style.display = 'block';
+}
+
+const saveQueues = new Map();
+async function saveAnswer(itemId, selected) {
+  const prior = saveQueues.get(itemId) || Promise.resolve();
+  const next = prior.catch(() => {}).then(async () => {
+    const response = await fetch(API, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({mode:'save',code:accessCode,email:learnerEmail,attemptToken,itemId,selected})
+    });
+    if (!response.ok) throw new Error('Answer could not be saved');
+  });
+  saveQueues.set(itemId, next);
+  try { await next; } catch (err) { console.error('Auto save failed:', err); }
+}
+
+const RECOVERY_API = 'https://lkthfijagdxdqjaqclky.supabase.co/functions/v1/quiz-recovery';
+async function recoveryRequest(mode, code, email, token) {
+  const response = await fetch(RECOVERY_API, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({mode,code,email,quizKey:'five',attemptToken:token})
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Recovery failed.');
+  return data;
+}
+document.getElementById('recoverBtn').onclick = async () => {
+  const email = emailInput.value.trim().toLowerCase();
+  const code = codeInput.value.trim();
+  const options = document.getElementById('recoveryOptions');
+  if (!email || !emailInput.checkValidity() || !code) {
+    gateError.textContent = 'Enter your email and access code first.';
+    gateError.style.display = 'block';
+    return;
+  }
+  const button = document.getElementById('recoverBtn');
+  button.disabled = true; button.textContent = 'LOOKING UP ATTEMPTS…';
+  gateError.style.display = 'none';
+  options.replaceChildren();
+  try {
+    const data = await recoveryRequest('list',code,email);
+    if (!data.sessions.length) {
+      options.textContent = 'No previous 5 question attempts were found from the past seven days.';
+      return;
+    }
+    const heading = document.createElement('p');
+    heading.textContent = 'Select the attempt by recognizing its first question:';
+    heading.style.marginBottom = '10px';
+    options.appendChild(heading);
+    for (const session of data.sessions) {
+      const card = document.createElement('div');
+      card.style.cssText = 'border:1px solid #c4cdd5;border-radius:8px;padding:12px;margin-bottom:10px';
+      const title = document.createElement('p');
+      title.style.cssText = 'font-weight:700;color:#043E7D;margin-bottom:6px';
+      title.textContent = new Date(session.createdAt).toLocaleString() + ' • ' + session.count + ' questions';
+      const first = document.createElement('p');
+      first.style.cssText = 'white-space:pre-wrap;margin-bottom:8px;color:#1a2733';
+      first.textContent = session.firstQuestion;
+      const choose = document.createElement('button');
+      choose.textContent = 'RESUME THIS SET';
+      choose.style.cssText = 'background:#046EC4;padding:10px;color:white;border:0;border-radius:6px;cursor:pointer;width:100%';
+      choose.onclick = async () => {
+        choose.disabled = true;choose.textContent = 'RESTORING…';
+        try {
+          const recovered = await recoveryRequest('resume',code,email,session.id);
+          currentQuestions = recovered.questions;
+          attemptToken = recovered.attemptToken;
+          accessCode = code;learnerEmail = email;
+          render(currentQuestions);
+          for (const saved of recovered.savedAnswers || []) {
+            for (const choice of saved.selected || []) {
+              const input = document.querySelector('input[name="q'+saved.id+'"][value="'+(choice-1)+'"]');
+              if (input) input.checked = true;
+            }
+          }
+          gate.style.display = 'none';quizEl.style.display = 'block';
+          window.scrollTo({top:0,behavior:'smooth'});
+        } catch(err) {
+          gateError.textContent = err.message;gateError.style.display = 'block';
+          choose.disabled = false;choose.textContent = 'RESUME THIS SET';
+        }
+      };
+      card.append(title,first,choose);
+      options.appendChild(card);
+    }
+  } catch(err) {
+    gateError.textContent = err.message;gateError.style.display = 'block';
+  } finally {
+    button.disabled = false;button.textContent = 'RESUME PREVIOUS ATTEMPT';
+  }
+};
+
+function render(questions) {
+  const wrap = document.getElementById('questions');
+  questions.forEach((q, i) => {
+    const div = document.createElement('div');
+    div.className = 'question';
+    const label = q.type === 'multiple' ? 'Select all that apply' : 'Multiple choice';
+    div.innerHTML = `<div class="qnum">Question ${i + 1} \u2022 ${label}</div><div class="stem">${q.stem}</div>`;
+    const type = q.type === 'multiple' ? 'checkbox' : 'radio';
+    const name = 'q' + q.id;
+    q.options.forEach((opt, oi) => {
+      const lab = document.createElement('label');
+      lab.className = 'option';
+      lab.innerHTML = `<input type="${type}" name="${name}" value="${oi}"><span>${String.fromCharCode(65 + oi)}. ${opt}</span>`;
+      div.appendChild(lab);
+    });
+    div.addEventListener('change', (event) => {
+      if (!event.target.matches('input')) return;
+      const selected = [...div.querySelectorAll('input:checked')].map(el => Number(el.value) + 1);
+      saveAnswer(q.id, selected);
+    });
+    wrap.appendChild(div);
+  });
+  const finish = document.createElement('button');
+  finish.textContent = 'FINISH';
+  finish.style.cssText = "width:100%;padding:14px;background:#FF914D;color:#fff;border:none;border-radius:8px;font-size:1rem;font-weight:700;cursor:pointer;font-family:'Montserrat',sans-serif;letter-spacing:0.02em;";
+  finish.onclick = async () => {
+    const answers = currentQuestions.map(q => ({ id: q.id, selected: [...document.querySelectorAll(`input[name="q${q.id}"]:checked`)].map(el => Number(el.value) + 1) }));
+    if (answers.some(a => a.selected.length === 0)) {
+      alert('Please answer every question before submitting.');
+      return;
+    }
+    await Promise.allSettled([...saveQueues.values()]);
+    finish.disabled = true;
+    finish.textContent = 'SUBMITTING…';
+    try {
+      const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'submit', code: accessCode, email: learnerEmail, attemptToken, answers }) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Your quiz could not be submitted.');
+    } catch (err) {
+      alert(err.message);
+      finish.disabled = false;
+      finish.textContent = 'FINISH';
+      return;
+    }
+    document.getElementById('done').style.display = 'block';
+    finish.textContent = 'SUBMITTED';
+    finish.style.background = '#8a97a3';
+    finish.scrollIntoView({ behavior: 'smooth' });
+  };
+  wrap.appendChild(finish);
+}
+
+document.getElementById('unlockBtn').onclick = () => {
+  if (!window.confirm('This starts a NEW set of questions. To restore your earlier answers, click Cancel and then RESUME PREVIOUS ATTEMPT. Start a new quiz?')) return;
+  gateError.style.display = 'none';
+  const email = emailInput.value.trim().toLowerCase();
+  if (!email || !emailInput.checkValidity()) {
+    gateError.textContent = 'Enter a valid email address.';
+    gateError.style.display = 'block';
+    return;
+  }
+  start(codeInput.value.trim(), email);
+};
+[codeInput, emailInput].forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('recoverBtn').click(); }));
+</script>
+</body>
+</html>
