@@ -191,5 +191,14 @@ document.getElementById('unlockBtn').onclick = () => {
 };
 [codeInput, emailInput].forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('unlockBtn').click(); }));
 </script>
+<script>
+// Portal prefill: if the student logged in on the portal page, fill the gate.
+(function () {
+  var email = sessionStorage.getItem('nacEmail');
+  var code = sessionStorage.getItem('nacCode');
+  if (email) document.getElementById('email').value = email;
+  if (code) document.getElementById('code').value = code;
+})();
+</script>
 </body>
 </html>

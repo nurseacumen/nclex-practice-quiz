@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NGN Quiz Hub</title>
+<title>NGN Practice Quiz — Nurse Acumen Coaching</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -16,27 +16,128 @@
   .container { max-width:640px; margin:0 auto; padding:40px 20px 80px; }
   h1 { font-family:'Montserrat',sans-serif; font-weight:700; font-size:1.6rem; color:var(--nac-navy); margin-bottom:8px; }
   .subtitle { color:#5a6b7b; margin-bottom:28px; }
+  .card { background:var(--nac-white); border-radius:8px; padding:24px 20px; box-shadow:0 1px 6px rgba(4,62,125,0.1); }
+  label { display:block; font-family:'Montserrat',sans-serif; font-weight:700; font-size:0.85rem; color:var(--nac-navy); margin:0 0 6px; }
+  input { display:block; width:100%; padding:14px; margin-bottom:16px; border:1px solid #c9d6e2; border-radius:8px; font-size:1rem; font-family:'Open Sans',sans-serif; }
+  input:focus { outline:2px solid var(--nac-blue); border-color:var(--nac-blue); }
+  .helper { color:#5a6b7b; font-size:0.9rem; margin-bottom:16px; }
+  .error { display:none; color:#b3261e; font-weight:600; font-size:0.9rem; margin-bottom:16px; }
+  .primary { display:block; width:100%; padding:16px; border:0; border-radius:8px; background:var(--nac-blue); color:var(--nac-white); font-family:'Montserrat',sans-serif; font-weight:800; font-size:1rem; cursor:pointer; }
+  .primary:hover { background:var(--nac-navy); }
   .links { display:grid; gap:12px; }
   .links a { display:block; background:var(--nac-white); border-left:4px solid var(--nac-orange); border-radius:8px; padding:16px 20px; color:var(--nac-navy); font-family:'Montserrat',sans-serif; font-weight:700; text-decoration:none; box-shadow:0 1px 6px rgba(4,62,125,0.1); }
   .links a:hover { background:#EAF2FA; }
+  .links a.resume { border-left-color:var(--nac-navy); background:#EAF2FA; }
+  .logout { display:inline-block; margin-top:24px; color:var(--nac-blue); font-weight:600; }
+  [hidden] { display:none !important; }
 </style>
 </head>
 <body>
 <div class="brandbar">Nurse Acumen <span>Coaching</span></div>
 <div class="container">
-  <h1>NGN Quiz Hub</h1>
-  <p class="subtitle">Choose your practice set. You will need your email and access code to begin.</p>
-  <div class="links">
-    <a href="./1/">1 Question</a>
-    <a href="./5/">5 Questions</a>
-    <a href="./10/">10 Questions</a>
-    <a href="./15/">15 Questions</a>
-    <a href="./25/">25 Questions</a>
-    <a href="./50/">50 Questions</a>
-    <a href="./75/">75 Questions</a>
-    <a href="./100/">100 Questions</a>
-    <a href="./all/">All Questions</a>
-  </div>
+
+  <!-- Step 1: log in -->
+  <section id="loginStep">
+    <h1>NGN Practice Quiz</h1>
+    <p class="subtitle">Log in to choose your practice set.</p>
+    <form class="card" id="loginForm" novalidate>
+      <label for="email">Email</label>
+      <input type="email" id="email" placeholder="Your email" autocomplete="email" required>
+      <label for="code">Access code</label>
+      <input type="password" id="code" placeholder="Access code" autocomplete="off" required>
+      <p class="helper">Use the email and access code your instructor gave you.</p>
+      <p class="error" id="loginError" role="alert"></p>
+      <button class="primary" type="submit">Log in</button>
+    </form>
+  </section>
+
+  <!-- Step 2: choose a set -->
+  <section id="chooserStep" hidden>
+    <h1>Choose your practice set</h1>
+    <p class="subtitle" id="welcomeText">Pick how many questions you want.</p>
+    <div class="links">
+      <a href="./5/">5 Questions</a>
+      <a href="./10/">10 Questions</a>
+      <a href="./100/">100 Questions</a>
+      <a class="resume" href="#" id="resumeLink">Resume a previous test</a>
+    </div>
+    <p class="helper" id="resumeHelp" hidden style="margin-top:16px">
+      To resume, tap the set size you started (5, 10, or 100 Questions),
+      then tap <strong>RESUME PREVIOUS ATTEMPT</strong> on that page.
+      Your email and access code will already be filled in.
+    </p>
+    <a class="logout" href="#" id="logoutLink">Log out / use a different email</a>
+  </section>
+
 </div>
+<script>
+(function () {
+  var loginStep = document.getElementById('loginStep');
+  var chooserStep = document.getElementById('chooserStep');
+  var loginForm = document.getElementById('loginForm');
+  var emailInput = document.getElementById('email');
+  var codeInput = document.getElementById('code');
+  var loginError = document.getElementById('loginError');
+  var welcomeText = document.getElementById('welcomeText');
+
+  function showChooser() {
+    var email = sessionStorage.getItem('nacEmail') || '';
+    welcomeText.textContent = email
+      ? 'Logged in as ' + email + '. Pick how many questions you want.'
+      : 'Pick how many questions you want.';
+    loginStep.hidden = true;
+    chooserStep.hidden = false;
+  }
+
+  function showLogin() {
+    chooserStep.hidden = true;
+    loginStep.hidden = false;
+  }
+
+  // Already logged in this tab? Skip straight to the chooser.
+  if (sessionStorage.getItem('nacEmail') && sessionStorage.getItem('nacCode')) {
+    showChooser();
+  }
+
+  loginForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var email = emailInput.value.trim();
+    var code = codeInput.value.trim();
+
+    if (!email || email.indexOf('@') === -1) {
+      loginError.textContent = 'Please enter your email address.';
+      loginError.style.display = 'block';
+      emailInput.focus();
+      return;
+    }
+    if (!code) {
+      loginError.textContent = 'Please enter your access code.';
+      loginError.style.display = 'block';
+      codeInput.focus();
+      return;
+    }
+
+    loginError.style.display = 'none';
+    // Store for this tab only; the quiz page checks the code when a set starts.
+    sessionStorage.setItem('nacEmail', email);
+    sessionStorage.setItem('nacCode', code);
+    showChooser();
+  });
+
+  document.getElementById('resumeLink').addEventListener('click', function (event) {
+    event.preventDefault();
+    document.getElementById('resumeHelp').hidden = false;
+  });
+
+  document.getElementById('logoutLink').addEventListener('click', function (event) {
+    event.preventDefault();
+    sessionStorage.removeItem('nacEmail');
+    sessionStorage.removeItem('nacCode');
+    emailInput.value = '';
+    codeInput.value = '';
+    showLogin();
+  });
+})();
+</script>
 </body>
 </html>
