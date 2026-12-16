@@ -56,7 +56,7 @@
 
   <div id="quiz" style="display:none">
     <h1>NCLEX Practice Quiz</h1>
-    <div class="subtitle"><span id="questionCount">25 questions</span> &middot; Fresh set each attempt &middot; No results shown</div>
+    <div class="subtitle"><span id="questionCount">25 questions</span> &middot; Fresh set each attempt &middot; Results shown after you submit</div>
     <div id="questions"></div>
     <div id="done">
       <h2>Quiz complete</h2>
@@ -126,6 +126,31 @@ async function saveAnswer(itemId, selected) {
   try { await next; } catch (err) { console.error('Auto save failed:', err); }
 }
 
+
+function showReview(review) {
+  const done = document.getElementById('done');
+  done.style.display = 'block';
+  if (!review) return;
+  const letters = arr => arr.map(n => String.fromCharCode(64 + n)).join(', ');
+  let html = `<h2>Your score: ${review.percentage}%</h2><p>${review.score} of ${review.total} correct</p>`;
+  done.innerHTML = html;
+  const wrap = document.createElement('div');
+  wrap.id = 'review';
+  review.results.forEach((r, i) => {
+    const div = document.createElement('div');
+    div.className = 'question';
+    div.style.borderLeftColor = r.isCorrect ? '#2e7d32' : '#b02a37';
+    let body = `<div class="qnum">Question ${i + 1} \u2022 ${r.isCorrect ? 'Correct' : 'Incorrect'}</div><div class="stem">${r.stem}</div>`;
+    body += `<p><strong>Your answer:</strong> ${letters(r.selected)}</p>`;
+    if (!r.isCorrect) body += `<p><strong>Correct answer:</strong> ${letters(r.correct)}</p>`;
+    if (!r.isCorrect && r.rationale) body += `<p style="margin-top:10px"><strong>S.E.A.N. Strategy rationale:</strong> ${r.rationale}</p>`;
+    div.innerHTML = body;
+    wrap.appendChild(div);
+  });
+  done.after(wrap);
+  done.scrollIntoView({ behavior: 'smooth' });
+}
+
 function render(questions) {
   const wrap = document.getElementById('questions');
   questions.forEach((q, i) => {
@@ -165,16 +190,16 @@ function render(questions) {
       const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'submit', code: accessCode, email: learnerEmail, attemptToken, answers }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Your quiz could not be submitted.');
+      window.__review = data.review || null;
     } catch (err) {
       alert(err.message);
       finish.disabled = false;
       finish.textContent = 'FINISH';
       return;
     }
-    document.getElementById('done').style.display = 'block';
+    showReview(window.__review);
     finish.textContent = 'SUBMITTED';
     finish.style.background = '#8a97a3';
-    finish.scrollIntoView({ behavior: 'smooth' });
   };
   wrap.appendChild(finish);
 }
