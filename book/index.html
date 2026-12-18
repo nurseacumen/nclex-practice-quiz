@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book a 20-Minute Session — Nurse Acumen Coaching</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --nac-navy:#043E7D; --nac-blue:#046EC4; --nac-orange:#FF914D; --nac-white:#FFFFFF; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Open Sans',sans-serif; background:#f4f6f8; color:#1a2733; line-height:1.6; min-height:100vh; }
+  .brandbar { background:var(--nac-navy); color:var(--nac-white); font-family:'Montserrat',sans-serif; font-weight:600; text-align:center; padding:10px 16px; font-size:0.9rem; letter-spacing:0.03em; }
+  .brandbar span { color:var(--nac-orange); }
+  .container { max-width:640px; margin:0 auto; padding:40px 20px 80px; }
+  h1 { font-family:'Montserrat',sans-serif; font-weight:700; font-size:1.6rem; color:var(--nac-navy); margin-bottom:8px; }
+  h2 { font-family:'Montserrat',sans-serif; font-weight:700; font-size:1.15rem; color:var(--nac-navy); margin-bottom:16px; }
+  .subtitle { color:#5a6b7b; margin-bottom:16px; }
+  .description { margin-bottom:28px; }
+  .card { background:var(--nac-white); border-radius:8px; padding:24px 20px; box-shadow:0 1px 6px rgba(4,62,125,0.1); }
+  label { display:block; font-family:'Montserrat',sans-serif; font-weight:700; font-size:0.85rem; color:var(--nac-navy); margin:0 0 6px; }
+  input { display:block; width:100%; padding:14px; margin-bottom:16px; border:1px solid #c9d6e2; border-radius:8px; font-size:1rem; font-family:'Open Sans',sans-serif; }
+  input:focus { outline:2px solid var(--nac-blue); border-color:var(--nac-blue); }
+  .helper { color:#5a6b7b; font-size:0.9rem; margin-bottom:16px; }
+  .error { display:none; color:#b3261e; font-weight:600; font-size:0.9rem; margin-bottom:16px; }
+  .error a { color:var(--nac-blue); }
+  .primary { display:block; width:100%; padding:16px; border:0; border-radius:8px; background:var(--nac-blue); color:var(--nac-white); font-family:'Montserrat',sans-serif; font-weight:800; font-size:1rem; cursor:pointer; }
+  .primary:hover:not(:disabled) { background:var(--nac-navy); }
+  .primary:disabled { opacity:0.6; cursor:wait; }
+  .choices { display:grid; gap:12px; }
+  .choices.times { grid-template-columns:repeat(auto-fill,minmax(118px,1fr)); }
+  .choice { display:block; width:100%; background:var(--nac-white); border:0; border-left:4px solid var(--nac-orange); border-radius:8px; padding:16px 20px; color:var(--nac-navy); font-family:'Montserrat',sans-serif; font-weight:700; font-size:1rem; text-align:left; cursor:pointer; box-shadow:0 1px 6px rgba(4,62,125,0.1); }
+  .choices.times .choice { text-align:center; padding:14px 8px; }
+  .choice:hover, .choice:focus-visible { background:#EAF2FA; outline:2px solid var(--nac-blue); outline-offset:2px; }
+  .choice .detail { display:block; font-family:'Open Sans',sans-serif; font-weight:400; font-size:0.9rem; color:#5a6b7b; }
+  .back { display:inline-block; margin-bottom:20px; padding:0; border:0; background:none; color:var(--nac-blue); font-family:'Open Sans',sans-serif; font-size:1rem; font-weight:600; cursor:pointer; }
+  .back:hover { color:var(--nac-navy); text-decoration:underline; }
+  .summary { background:#EAF2FA; border-left:4px solid var(--nac-navy); border-radius:8px; padding:16px 20px; margin-bottom:20px; color:var(--nac-navy); font-weight:600; }
+  .success-mark { width:56px; height:56px; margin-bottom:20px; border-radius:50%; background:var(--nac-blue); color:var(--nac-white); font-size:2rem; line-height:56px; text-align:center; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div class="brandbar">Nurse Acumen <span>Coaching</span></div>
+<main class="container">
+  <h1>Book a 20-minute session</h1>
+  <p class="subtitle description">A focused 20-minute coaching conversation with Sean Kennard, RN, of Nurse Acumen Coaching. Come as you are — bring your questions about the NCLEX, your study approach, or your next step, and we'll make a clear plan together. One step at a time. 🙏🏾</p>
+
+  <!-- Step 1: pick a date -->
+  <section id="dateStep" aria-labelledby="dateHeading">
+    <h2 id="dateHeading">Step 1: Pick a date</h2>
+    <p class="helper">Weekdays only. All times are Eastern Time.</p>
+    <div class="choices" id="dateChoices"></div>
+    <p class="helper" id="noDates" hidden>No dates are available right now. Please use the <a href="https://nac.llc/20-mins">backup booking page</a>.</p>
+  </section>
+
+  <!-- Step 2: pick a time -->
+  <section id="timeStep" aria-labelledby="timeHeading" hidden>
+    <button class="back" type="button" id="backToDates">&larr; Choose a different date</button>
+    <h2 id="timeHeading">Step 2: Pick a time</h2>
+    <p class="helper" id="selectedDateText"></p>
+    <div class="choices times" id="timeChoices"></div>
+    <p class="helper" id="noTimes" hidden>No times are available on this date. Please choose another date.</p>
+  </section>
+
+  <!-- Step 3: your details -->
+  <section id="detailsStep" aria-labelledby="detailsHeading" hidden>
+    <button class="back" type="button" id="backToTimes">&larr; Choose a different time</button>
+    <h2 id="detailsHeading">Step 3: Your details</h2>
+    <p class="summary" id="bookingSummary"></p>
+    <form class="card" id="bookingForm" novalidate>
+      <label for="firstName">First name</label>
+      <input type="text" id="firstName" placeholder="First name" autocomplete="given-name" required>
+      <label for="lastName">Last name</label>
+      <input type="text" id="lastName" placeholder="Last name" autocomplete="family-name" required>
+      <label for="email">Email</label>
+      <input type="email" id="email" placeholder="Your email" autocomplete="email" required>
+      <p class="helper">Your confirmation will be sent to this email.</p>
+      <p class="error" id="formError" role="alert"></p>
+      <button class="primary" type="submit" id="confirmButton">Confirm booking</button>
+    </form>
+  </section>
+
+  <!-- Success -->
+  <section id="successStep" aria-labelledby="successHeading" hidden>
+    <div class="card">
+      <div class="success-mark" aria-hidden="true">&#10003;</div>
+      <h2 id="successHeading">You're booked!</h2>
+      <p class="summary" id="successSummary"></p>
+      <p>Please check your email for your confirmation. One step at a time. 🙏🏾</p>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var TIME_ZONE = 'America/New_York';
+  var BOOKING_ENDPOINT = 'https://lkthfijagdxdqjaqclky.supabase.co/functions/v1/book-20';
+  var FALLBACK_URL = 'https://nac.llc/20-mins';
+  var SLOT_MINUTES = 20;
+  var FIRST_SLOT_MINUTES = 9 * 60;       // 9:00 AM ET
+  var LAST_SLOT_MINUTES = 20 * 60 + 40;  // 8:40 PM ET start, ends by 9:00 PM ET
+  var MIN_NOTICE_MS = 16 * 60 * 60 * 1000;
+  var MAX_ADVANCE_MS = 9 * 24 * 60 * 60 * 1000;
+  var LAST_BOOKABLE_DATE = '2027-01-31';
+  // Note: the maximum of 4 bookings per day is enforced server-side by
+  // the book-20 function, along with final availability checks.
+
+  var dateStep = document.getElementById('dateStep');
+  var timeStep = document.getElementById('timeStep');
+  var detailsStep = document.getElementById('detailsStep');
+  var successStep = document.getElementById('successStep');
+  var dateChoices = document.getElementById('dateChoices');
+  var timeChoices = document.getElementById('timeChoices');
+  var noDates = document.getElementById('noDates');
+  var noTimes = document.getElementById('noTimes');
+  var selectedDateText = document.getElementById('selectedDateText');
+  var bookingSummary = document.getElementById('bookingSummary');
+  var successSummary = document.getElementById('successSummary');
+  var bookingForm = document.getElementById('bookingForm');
+  var firstNameInput = document.getElementById('firstName');
+  var lastNameInput = document.getElementById('lastName');
+  var emailInput = document.getElementById('email');
+  var formError = document.getElementById('formError');
+  var confirmButton = document.getElementById('confirmButton');
+
+  var selectedDate = null;   // 'YYYY-MM-DD' in America/New_York
+  var selectedSlot = null;   // { minutes: number, instant: Date, label: string }
+
+  function pad(number) {
+    return String(number).padStart(2, '0');
+  }
+
+  function dateKey(year, month, day) {
+    return year + '-' + pad(month) + '-' + pad(day);
+  }
+
+  // Calendar date (year/month/day) that an instant falls on in TIME_ZONE.
+  function zonedDateParts(instant) {
+    var parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: TIME_ZONE,
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric'
+    }).formatToParts(instant);
+    var result = {};
+    parts.forEach(function (part) {
+      if (part.type !== 'literal') result[part.type] = Number(part.value);
+    });
+    return result;
+  }
+
+  // Convert a wall-clock time in TIME_ZONE to the matching UTC instant.
+  function zonedTimeToInstant(year, month, day, hour, minute) {
+    var guess = Date.UTC(year, month - 1, day, hour, minute);
+    for (var i = 0; i < 3; i++) {
+      var parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: TIME_ZONE,
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: 'numeric',
+        second: 'numeric',
+        hourCycle: 'h23'
+      }).formatToParts(new Date(guess));
+      var seen = {};
+      parts.forEach(function (part) {
+        if (part.type !== 'literal') seen[part.type] = Number(part.value);
+      });
+      var seenAsUtc = Date.UTC(seen.year, seen.month - 1, seen.day, seen.hour, seen.minute, seen.second);
+      var wantedAsUtc = Date.UTC(year, month - 1, day, hour, minute);
+      var diff = wantedAsUtc - seenAsUtc;
+      if (diff === 0) break;
+      guess += diff;
+    }
+    return new Date(guess);
+  }
+
+  function formatTimeLabel(minutes) {
+    var hour24 = Math.floor(minutes / 60);
+    var minute = minutes % 60;
+    var suffix = hour24 >= 12 ? 'PM' : 'AM';
+    var hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
+    return hour12 + ':' + pad(minute) + ' ' + suffix;
+  }
+
+  function formatDateLabel(year, month, day) {
+    // Noon UTC keeps the calendar date stable for display purposes.
+    var displayDate = new Date(Date.UTC(year, month - 1, day, 12));
+    return new Intl.DateTimeFormat('en-US', {
+      timeZone: 'UTC',
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric'
+    }).format(displayDate);
+  }
+
+  function slotsForDate(year, month, day, now) {
+    var slots = [];
+    var earliest = now.getTime() + MIN_NOTICE_MS;
+    var latest = now.getTime() + MAX_ADVANCE_MS;
+    for (var minutes = FIRST_SLOT_MINUTES; minutes <= LAST_SLOT_MINUTES; minutes += SLOT_MINUTES) {
+      var instant = zonedTimeToInstant(year, month, day, Math.floor(minutes / 60), minutes % 60);
+      if (instant.getTime() >= earliest && instant.getTime() <= latest) {
+        slots.push({ minutes: minutes, instant: instant, label: formatTimeLabel(minutes) });
+      }
+    }
+    return slots;
+  }
+
+  function showStep(step) {
+    [dateStep, timeStep, detailsStep, successStep].forEach(function (section) {
+      section.hidden = section !== step;
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function renderDates() {
+    var now = new Date();
+    var today = zonedDateParts(now);
+    var rendered = 0;
+
+    // Today (Eastern) through 9 days ahead; weekdays only; nothing past
+    // Jan 31, 2027; a date shows only if a slot on it clears the
+    // 16-hour minimum notice.
+    for (var offset = 0; offset <= 9; offset++) {
+      var cursor = new Date(Date.UTC(today.year, today.month - 1, today.day + offset, 12));
+      var year = cursor.getUTCFullYear();
+      var month = cursor.getUTCMonth() + 1;
+      var day = cursor.getUTCDate();
+      var weekday = cursor.getUTCDay();
+      var key = dateKey(year, month, day);
+
+      if (weekday === 0 || weekday === 6) continue;
+      if (key > LAST_BOOKABLE_DATE) continue;
+      if (slotsForDate(year, month, day, now).length === 0) continue;
+
+      (function (y, m, d, k) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'choice';
+        button.innerHTML = '';
+        button.appendChild(document.createTextNode(formatDateLabel(y, m, d)));
+        var detail = document.createElement('span');
+        detail.className = 'detail';
+        detail.textContent = '20-minute session, Eastern Time';
+        button.appendChild(detail);
+        button.addEventListener('click', function () {
+          selectedDate = k;
+          selectedSlot = null;
+          renderTimes(y, m, d);
+          showStep(timeStep);
+        });
+        dateChoices.appendChild(button);
+      })(year, month, day, key);
+
+      rendered++;
+    }
+
+    noDates.hidden = rendered !== 0;
+  }
+
+  function renderTimes(year, month, day) {
+    var slots = slotsForDate(year, month, day, new Date());
+    selectedDateText.textContent = formatDateLabel(year, month, day) + ' — all times Eastern Time.';
+    timeChoices.innerHTML = '';
+
+    slots.forEach(function (slot) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'choice';
+      button.textContent = slot.label;
+      button.setAttribute('aria-label', 'Book ' + formatDateLabel(year, month, day) + ' at ' + slot.label + ' Eastern Time');
+      button.addEventListener('click', function () {
+        selectedSlot = slot;
+        bookingSummary.textContent =
+          formatDateLabel(year, month, day) + ' at ' + slot.label + '–' +
+          formatTimeLabel(slot.minutes + SLOT_MINUTES) + ' Eastern Time';
+        showStep(detailsStep);
+        firstNameInput.focus();
+      });
+      timeChoices.appendChild(button);
+    });
+
+    noTimes.hidden = slots.length !== 0;
+  }
+
+  function showError(message, withFallback) {
+    formError.innerHTML = '';
+    formError.appendChild(document.createTextNode(message + (withFallback ? ' ' : '')));
+    if (withFallback) {
+      var link = document.createElement('a');
+      link.href = FALLBACK_URL;
+      link.textContent = 'use the backup booking page instead.';
+      formError.appendChild(link);
+    }
+    formError.style.display = 'block';
+  }
+
+  function hideError() {
+    formError.textContent = '';
+    formError.style.display = 'none';
+  }
+
+  document.getElementById('backToDates').addEventListener('click', function () {
+    showStep(dateStep);
+  });
+
+  document.getElementById('backToTimes').addEventListener('click', function () {
+    showStep(timeStep);
+  });
+
+  bookingForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+    hideError();
+
+    var firstName = firstNameInput.value.trim();
+    var lastName = lastNameInput.value.trim();
+    var email = emailInput.value.trim();
+
+    if (!selectedDate || !selectedSlot) {
+      showError('Please choose a date and time first.');
+      showStep(dateStep);
+      return;
+    }
+    if (!firstName) {
+      showError('Please enter your first name.');
+      firstNameInput.focus();
+      return;
+    }
+    if (!lastName) {
+      showError('Please enter your last name.');
+      lastNameInput.focus();
+      return;
+    }
+    if (!email || email.indexOf('@') === -1 || email.indexOf('.') === -1) {
+      showError('Please enter a valid email address.');
+      emailInput.focus();
+      return;
+    }
+
+    confirmButton.disabled = true;
+    confirmButton.textContent = 'Booking…';
+
+    fetch(BOOKING_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        firstName: firstName,
+        lastName: lastName,
+        email: email,
+        date: selectedDate,
+        timeISO: selectedSlot.instant.toISOString()
+      })
+    }).then(function (response) {
+      if (!response.ok) {
+        throw new Error('Booking request failed with status ' + response.status);
+      }
+      successSummary.textContent = bookingSummary.textContent;
+      showStep(successStep);
+    }).catch(function () {
+      showError('Sorry, your booking could not be completed just now. Please try again, or', true);
+    }).finally(function () {
+      confirmButton.disabled = false;
+      confirmButton.textContent = 'Confirm booking';
+    });
+  });
+
+  renderDates();
+})();
+</script>
+</body>
+</html>
