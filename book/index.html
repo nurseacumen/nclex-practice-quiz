@@ -50,7 +50,7 @@
   <!-- Step 1: pick a date -->
   <section id="dateStep" aria-labelledby="dateHeading">
     <h2 id="dateHeading">Step 1: Pick a date</h2>
-    <p class="helper">Weekdays only. All times are Eastern Time.</p>
+    <p class="helper" id="tzNote">Weekdays only.</p>
     <div class="choices" id="dateChoices"></div>
     <p class="helper" id="noDates" hidden>No dates are available right now. Please use the <a href="https://nac.llc/20-mins">backup booking page</a>.</p>
   </section>
@@ -98,6 +98,8 @@
   'use strict';
 
   var TIME_ZONE = 'America/New_York';
+  var VISITOR_ZONE = (Intl.DateTimeFormat().resolvedOptions().timeZone) || TIME_ZONE;
+  var SAME_ZONE = VISITOR_ZONE === TIME_ZONE;
   var BOOKING_ENDPOINT = 'https://lkthfijagdxdqjaqclky.supabase.co/functions/v1/book-20';
   var FALLBACK_URL = 'https://nac.llc/20-mins';
   var SLOT_MINUTES = 20;
@@ -200,6 +202,24 @@
     }).format(displayDate);
   }
 
+  function formatInstantTime(instant, zone) {
+    return new Intl.DateTimeFormat('en-US', { timeZone: zone, hour: 'numeric', minute: '2-digit' }).format(instant);
+  }
+  function formatInstantDate(instant, zone) {
+    return new Intl.DateTimeFormat('en-US', { timeZone: zone, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(instant);
+  }
+  function zoneShort(zone, instant) {
+    var parts = new Intl.DateTimeFormat('en-US', { timeZone: zone, timeZoneName: 'short' }).formatToParts(instant || new Date());
+    for (var i=0;i<parts.length;i++) if (parts[i].type==='timeZoneName') return parts[i].value;
+    return zone;
+  }
+  function summaryText(slot) {
+    var end = new Date(slot.instant.getTime() + SLOT_MINUTES*60000);
+    var local = formatInstantDate(slot.instant, VISITOR_ZONE) + ' at ' + formatInstantTime(slot.instant, VISITOR_ZONE) + '\u2013' + formatInstantTime(end, VISITOR_ZONE) + ' ' + zoneShort(VISITOR_ZONE, slot.instant) + ' (your time)';
+    if (SAME_ZONE) return local;
+    return local + ' \u00b7 ' + formatInstantDate(slot.instant, TIME_ZONE) + ' at ' + formatInstantTime(slot.instant, TIME_ZONE) + '\u2013' + formatInstantTime(end, TIME_ZONE) + ' ET (Sean\u2019s time)';
+  }
+
   function slotsForDate(year, month, day, now) {
     var slots = [];
     var earliest = now.getTime() + MIN_NOTICE_MS;
@@ -248,7 +268,7 @@
         button.appendChild(document.createTextNode(formatDateLabel(y, m, d)));
         var detail = document.createElement('span');
         detail.className = 'detail';
-        detail.textContent = '20-minute session, Eastern Time';
+        detail.textContent = SAME_ZONE ? '20-minute session' : '20-minute session \u00b7 date shown in Sean\u2019s Eastern Time';
         button.appendChild(detail);
         button.addEventListener('click', function () {
           selectedDate = k;
@@ -267,20 +287,24 @@
 
   function renderTimes(year, month, day) {
     var slots = slotsForDate(year, month, day, new Date());
-    selectedDateText.textContent = formatDateLabel(year, month, day) + ' — all times Eastern Time.';
+    selectedDateText.textContent = formatDateLabel(year, month, day) + (SAME_ZONE ? ' (Eastern Time).' : ' in Sean\u2019s Eastern Time \u2014 times below are shown in your timezone (' + VISITOR_ZONE + ').');
     timeChoices.innerHTML = '';
 
     slots.forEach(function (slot) {
       var button = document.createElement('button');
       button.type = 'button';
       button.className = 'choice';
-      button.textContent = slot.label;
-      button.setAttribute('aria-label', 'Book ' + formatDateLabel(year, month, day) + ' at ' + slot.label + ' Eastern Time');
+      button.appendChild(document.createTextNode(formatInstantTime(slot.instant, VISITOR_ZONE)));
+      if (!SAME_ZONE) {
+        var etDetail = document.createElement('span');
+        etDetail.className = 'detail';
+        etDetail.textContent = slot.label + ' ET';
+        button.appendChild(etDetail);
+      }
+      button.setAttribute('aria-label', 'Book ' + summaryText(slot));
       button.addEventListener('click', function () {
         selectedSlot = slot;
-        bookingSummary.textContent =
-          formatDateLabel(year, month, day) + ' at ' + slot.label + '–' +
-          formatTimeLabel(slot.minutes + SLOT_MINUTES) + ' Eastern Time';
+        bookingSummary.textContent = summaryText(slot);
         showStep(detailsStep);
         firstNameInput.focus();
       });
@@ -371,6 +395,9 @@
     });
   });
 
+  document.getElementById('tzNote').textContent = SAME_ZONE
+    ? 'Weekdays only. Times shown in your timezone (' + VISITOR_ZONE + ').'
+    : 'Weekdays only. Times shown in your timezone (' + VISITOR_ZONE + '), with Sean\u2019s Eastern Time alongside.';
   renderDates();
 })();
 </script>
