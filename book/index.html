@@ -11,8 +11,11 @@
   :root { --nac-navy:#043E7D; --nac-blue:#046EC4; --nac-orange:#FF914D; --nac-white:#FFFFFF; }
   * { box-sizing:border-box; margin:0; padding:0; }
   body { font-family:'Open Sans',sans-serif; background:#f4f6f8; color:#1a2733; line-height:1.6; min-height:100vh; }
-  .brandbar { background:var(--nac-navy); color:var(--nac-white); font-family:'Montserrat',sans-serif; font-weight:600; text-align:center; padding:10px 16px; font-size:0.9rem; letter-spacing:0.03em; }
-  .brandbar span { color:var(--nac-orange); }
+  .brandbar { background:#046EC4; color:var(--nac-white); font-family:'Montserrat',sans-serif; display:flex; align-items:center; justify-content:center; gap:12px; padding:10px 16px; }
+  .brandbar svg { height:44px; width:auto; display:block; }
+  .brandbar .brand-text { text-align:left; line-height:1.15; }
+  .brandbar .brand-nurse { display:block; font-weight:400; font-size:0.95rem; letter-spacing:0.55em; }
+  .brandbar .brand-acumen { display:block; font-weight:800; font-size:1.25rem; letter-spacing:0.18em; }
   .container { max-width:960px; margin:0 auto; padding:40px 20px 80px; }
   .narrow { max-width:640px; }
   h1 { font-family:'Montserrat',sans-serif; font-weight:700; font-size:1.6rem; color:var(--nac-navy); margin-bottom:8px; }
@@ -68,7 +71,7 @@
 </style>
 </head>
 <body>
-<div class="brandbar">Nurse Acumen <span>Coaching</span></div>
+<div class="brandbar"><svg viewBox="0 0 64 64" role="img" aria-label="Nurse Acumen logo" xmlns="http://www.w3.org/2000/svg"><rect x="22" y="2" width="20" height="14" rx="4" fill="#FFFFFF"/><rect x="22" y="22" width="20" height="40" rx="4" fill="#FFFFFF"/><rect x="2" y="22" width="60" height="16" rx="4" fill="#FFFFFF"/></svg><span class="brand-text"><span class="brand-nurse">NURSE</span><span class="brand-acumen">ACUMEN</span></span></div>
 <main class="container">
   <h1>Book a 20-minute session</h1>
   <p class="subtitle description">A focused 20-minute coaching conversation with Sean Kennard, RN, of Nurse Acumen Coaching. Come as you are — bring your questions about the NCLEX, your study approach, or your next step, and we'll make a clear plan together. One step at a time. 🙏🏾</p>
