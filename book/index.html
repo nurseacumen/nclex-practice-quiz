@@ -137,7 +137,7 @@
   var TIME_ZONE = 'America/New_York';
   var VISITOR_ZONE = (Intl.DateTimeFormat().resolvedOptions().timeZone) || TIME_ZONE;
   var SAME_ZONE = VISITOR_ZONE === TIME_ZONE;
-  var BOOKING_ENDPOINT = 'https://lkthfijagdxdqjaqclky.supabase.co/functions/v1/book-20';
+  var BOOKING_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyF5Lax4IiaXtkQ5CD0Rn-uMS8MzXQn80evdmAwhr68lajEfc9_hYPauqfgEFDjpw_x2w/exec';
   var FALLBACK_URL = 'https://nac.llc/20-mins';
   var SLOT_MINUTES = 20;
   var FIRST_SLOT_MINUTES = 9 * 60;       // 9:00 AM ET
@@ -445,7 +445,7 @@
 
     fetch(BOOKING_ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({
         firstName: firstName,
         lastName: lastName,
@@ -453,11 +453,12 @@
         date: selectedDate,
         timeISO: selectedSlot.instant.toISOString()
       })
-    }).then(function (response) {
-      if (!response.ok) {
-        throw new Error('Booking request failed with status ' + response.status);
+    }).then(function (response) { return response.json(); }).then(function (data) {
+      if (!data || !data.ok) {
+        showError((data && data.error) || 'Sorry, your booking could not be completed just now. Please try again, or', true);
+        return;
       }
-      successSummary.textContent = bookingSummary.textContent;
+      successSummary.textContent = bookingSummary.textContent + (data.meetLink ? ' Google Meet: ' + data.meetLink : '');
       showStep(successStep);
     }).catch(function () {
       showError('Sorry, your booking could not be completed just now. Please try again, or', true);
