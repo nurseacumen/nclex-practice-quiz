@@ -13,11 +13,12 @@
   body { font-family:'Open Sans',sans-serif; background:#f4f6f8; color:#1a2733; line-height:1.6; min-height:100vh; }
   .brandbar { background:var(--nac-navy); color:var(--nac-white); font-family:'Montserrat',sans-serif; font-weight:600; text-align:center; padding:10px 16px; font-size:0.9rem; letter-spacing:0.03em; }
   .brandbar span { color:var(--nac-orange); }
-  .container { max-width:640px; margin:0 auto; padding:40px 20px 80px; }
+  .container { max-width:960px; margin:0 auto; padding:40px 20px 80px; }
+  .narrow { max-width:640px; }
   h1 { font-family:'Montserrat',sans-serif; font-weight:700; font-size:1.6rem; color:var(--nac-navy); margin-bottom:8px; }
   h2 { font-family:'Montserrat',sans-serif; font-weight:700; font-size:1.15rem; color:var(--nac-navy); margin-bottom:16px; }
   .subtitle { color:#5a6b7b; margin-bottom:16px; }
-  .description { margin-bottom:28px; }
+  .description { margin-bottom:28px; max-width:640px; }
   .card { background:var(--nac-white); border-radius:8px; padding:24px 20px; box-shadow:0 1px 6px rgba(4,62,125,0.1); }
   label { display:block; font-family:'Montserrat',sans-serif; font-weight:700; font-size:0.85rem; color:var(--nac-navy); margin:0 0 6px; }
   input { display:block; width:100%; padding:14px; margin-bottom:16px; border:1px solid #c9d6e2; border-radius:8px; font-size:1rem; font-family:'Open Sans',sans-serif; }
@@ -28,17 +29,42 @@
   .primary { display:block; width:100%; padding:16px; border:0; border-radius:8px; background:var(--nac-blue); color:var(--nac-white); font-family:'Montserrat',sans-serif; font-weight:800; font-size:1rem; cursor:pointer; }
   .primary:hover:not(:disabled) { background:var(--nac-navy); }
   .primary:disabled { opacity:0.6; cursor:wait; }
-  .choices { display:grid; gap:12px; }
-  .choices.times { grid-template-columns:repeat(auto-fill,minmax(118px,1fr)); }
-  .choice { display:block; width:100%; background:var(--nac-white); border:0; border-left:4px solid var(--nac-orange); border-radius:8px; padding:16px 20px; color:var(--nac-navy); font-family:'Montserrat',sans-serif; font-weight:700; font-size:1rem; text-align:left; cursor:pointer; box-shadow:0 1px 6px rgba(4,62,125,0.1); }
-  .choices.times .choice { text-align:center; padding:14px 8px; }
+  .picker { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:20px; align-items:start; }
+  .times-column { position:sticky; top:20px; min-height:200px; }
+  .month-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .month-title { font-family:'Montserrat',sans-serif; font-weight:800; color:var(--nac-navy); font-size:1.05rem; }
+  .nav-arrow { width:40px; height:40px; border:1px solid #c9d6e2; border-radius:50%; background:var(--nac-white); color:var(--nac-navy); font-size:1.2rem; font-weight:700; cursor:pointer; line-height:1; }
+  .nav-arrow:hover:not(:disabled) { background:#EAF2FA; }
+  .nav-arrow:disabled { opacity:0.3; cursor:not-allowed; }
+  .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+  .cal-head { text-align:center; font-family:'Montserrat',sans-serif; font-weight:700; font-size:0.75rem; color:#5a6b7b; padding:6px 0; text-transform:uppercase; letter-spacing:0.05em; }
+  .cal-day { aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; border:1px solid #e3ebf3; border-radius:8px; background:#fbfcfd; }
+  .cal-day.empty { border-color:transparent; background:transparent; }
+  .cal-day.unavailable { color:#b6c2cf; }
+  .cal-day .num { display:flex; align-items:center; justify-content:center; width:72%; height:72%; max-width:44px; max-height:44px; border-radius:50%; font-family:'Montserrat',sans-serif; }
+  button.cal-day { font:inherit; cursor:pointer; }
+  button.cal-day.available .num { background:var(--nac-orange); color:var(--nac-navy); font-weight:800; }
+  button.cal-day.available:hover .num, button.cal-day.available:focus-visible .num { background:var(--nac-blue); color:var(--nac-white); }
+  button.cal-day.available:focus-visible { outline:2px solid var(--nac-blue); outline-offset:2px; }
+  button.cal-day.selected { border-color:var(--nac-navy); background:#EAF2FA; }
+  button.cal-day.selected .num { background:var(--nac-navy); color:var(--nac-white); font-weight:800; }
+  .legend { display:flex; gap:18px; margin-top:14px; font-size:0.85rem; color:#5a6b7b; flex-wrap:wrap; }
+  .legend .dot { display:inline-block; width:14px; height:14px; border-radius:50%; vertical-align:-2px; margin-right:6px; }
+  .legend .dot.avail { background:var(--nac-orange); }
+  .legend .dot.unavail { background:#dbe4ee; }
+  .choices.times { display:grid; grid-template-columns:repeat(auto-fill,minmax(118px,1fr)); gap:10px; }
+  .choice { display:block; width:100%; background:var(--nac-white); border:0; border-left:4px solid var(--nac-orange); border-radius:8px; padding:14px 8px; color:var(--nac-navy); font-family:'Montserrat',sans-serif; font-weight:700; font-size:1rem; text-align:center; cursor:pointer; box-shadow:0 1px 6px rgba(4,62,125,0.1); }
   .choice:hover, .choice:focus-visible { background:#EAF2FA; outline:2px solid var(--nac-blue); outline-offset:2px; }
-  .choice .detail { display:block; font-family:'Open Sans',sans-serif; font-weight:400; font-size:0.9rem; color:#5a6b7b; }
+  .choice .detail { display:block; font-family:'Open Sans',sans-serif; font-weight:400; font-size:0.85rem; color:#5a6b7b; }
   .back { display:inline-block; margin-bottom:20px; padding:0; border:0; background:none; color:var(--nac-blue); font-family:'Open Sans',sans-serif; font-size:1rem; font-weight:600; cursor:pointer; }
   .back:hover { color:var(--nac-navy); text-decoration:underline; }
   .summary { background:#EAF2FA; border-left:4px solid var(--nac-navy); border-radius:8px; padding:16px 20px; margin-bottom:20px; color:var(--nac-navy); font-weight:600; }
   .success-mark { width:56px; height:56px; margin-bottom:20px; border-radius:50%; background:var(--nac-blue); color:var(--nac-white); font-size:2rem; line-height:56px; text-align:center; }
   [hidden] { display:none !important; }
+  @media (max-width:760px) {
+    .picker { grid-template-columns:1fr; }
+    .times-column { position:static; }
+  }
 </style>
 </head>
 <body>
@@ -47,27 +73,38 @@
   <h1>Book a 20-minute session</h1>
   <p class="subtitle description">A focused 20-minute coaching conversation with Sean Kennard, RN, of Nurse Acumen Coaching. Come as you are — bring your questions about the NCLEX, your study approach, or your next step, and we'll make a clear plan together. One step at a time. 🙏🏾</p>
 
-  <!-- Step 1: pick a date -->
-  <section id="dateStep" aria-labelledby="dateHeading">
-    <h2 id="dateHeading">Step 1: Pick a date</h2>
+  <!-- Step 1+2: calendar grid (left) + time slots column (right) -->
+  <section id="pickerStep" aria-labelledby="pickerHeading">
+    <h2 id="pickerHeading">Pick a date, then a time</h2>
     <p class="helper" id="tzNote">Weekdays only.</p>
-    <div class="choices" id="dateChoices"></div>
-    <p class="helper" id="noDates" hidden>No dates are available right now. Please use the <a href="https://nac.llc/20-mins">backup booking page</a>.</p>
-  </section>
-
-  <!-- Step 2: pick a time -->
-  <section id="timeStep" aria-labelledby="timeHeading" hidden>
-    <button class="back" type="button" id="backToDates">&larr; Choose a different date</button>
-    <h2 id="timeHeading">Step 2: Pick a time</h2>
-    <p class="helper" id="selectedDateText"></p>
-    <div class="choices times" id="timeChoices"></div>
-    <p class="helper" id="noTimes" hidden>No times are available on this date. Please choose another date.</p>
+    <div class="picker">
+      <div class="card">
+        <div class="month-nav">
+          <button class="nav-arrow" type="button" id="prevMonth" aria-label="Previous month">&larr;</button>
+          <div class="month-title" id="monthTitle"></div>
+          <button class="nav-arrow" type="button" id="nextMonth" aria-label="Next month">&rarr;</button>
+        </div>
+        <div class="cal-grid" id="calGrid" role="grid" aria-label="Booking calendar"></div>
+        <div class="legend">
+          <span><span class="dot avail"></span>Available</span>
+          <span><span class="dot unavail"></span>Unavailable</span>
+        </div>
+        <p class="helper" id="noDates" hidden style="margin-top:16px">No dates are available right now. Please use the <a href="https://nac.llc/20-mins">backup booking page</a>.</p>
+      </div>
+      <div class="card times-column" aria-live="polite">
+        <h2 id="timesHeading">Available times</h2>
+        <p class="helper" id="timesPlaceholder">Pick an available date on the calendar to see its time slots here.</p>
+        <p class="helper" id="selectedDateText" hidden></p>
+        <div class="choices times" id="timeChoices"></div>
+        <p class="helper" id="noTimes" hidden>No times are available on this date. Please choose another date.</p>
+      </div>
+    </div>
   </section>
 
   <!-- Step 3: your details -->
-  <section id="detailsStep" aria-labelledby="detailsHeading" hidden>
-    <button class="back" type="button" id="backToTimes">&larr; Choose a different time</button>
-    <h2 id="detailsHeading">Step 3: Your details</h2>
+  <section id="detailsStep" class="narrow" aria-labelledby="detailsHeading" hidden>
+    <button class="back" type="button" id="backToPicker">&larr; Choose a different date or time</button>
+    <h2 id="detailsHeading">Your details</h2>
     <p class="summary" id="bookingSummary"></p>
     <form class="card" id="bookingForm" novalidate>
       <label for="firstName">First name</label>
@@ -83,7 +120,7 @@
   </section>
 
   <!-- Success -->
-  <section id="successStep" aria-labelledby="successHeading" hidden>
+  <section id="successStep" class="narrow" aria-labelledby="successHeading" hidden>
     <div class="card">
       <div class="success-mark" aria-hidden="true">&#10003;</div>
       <h2 id="successHeading">You're booked!</h2>
@@ -111,14 +148,17 @@
   // Note: the maximum of 4 bookings per day is enforced server-side by
   // the book-20 function, along with final availability checks.
 
-  var dateStep = document.getElementById('dateStep');
-  var timeStep = document.getElementById('timeStep');
+  var pickerStep = document.getElementById('pickerStep');
   var detailsStep = document.getElementById('detailsStep');
   var successStep = document.getElementById('successStep');
-  var dateChoices = document.getElementById('dateChoices');
-  var timeChoices = document.getElementById('timeChoices');
+  var calGrid = document.getElementById('calGrid');
+  var monthTitle = document.getElementById('monthTitle');
+  var prevMonthBtn = document.getElementById('prevMonth');
+  var nextMonthBtn = document.getElementById('nextMonth');
   var noDates = document.getElementById('noDates');
+  var timeChoices = document.getElementById('timeChoices');
   var noTimes = document.getElementById('noTimes');
+  var timesPlaceholder = document.getElementById('timesPlaceholder');
   var selectedDateText = document.getElementById('selectedDateText');
   var bookingSummary = document.getElementById('bookingSummary');
   var successSummary = document.getElementById('successSummary');
@@ -131,22 +171,18 @@
 
   var selectedDate = null;   // 'YYYY-MM-DD' in America/New_York
   var selectedSlot = null;   // { minutes: number, instant: Date, label: string }
+  var bookable = {};         // 'YYYY-MM-DD' -> {year, month, day}
+  var viewYear = null, viewMonth = null;      // month currently shown
+  var minYear = null, minMonth = null;        // earliest viewable month (current ET month)
+  var maxYear = null, maxMonth = null;        // latest viewable month (furthest bookable date's month)
 
-  function pad(number) {
-    return String(number).padStart(2, '0');
-  }
+  function pad(number) { return String(number).padStart(2, '0'); }
+  function dateKey(year, month, day) { return year + '-' + pad(month) + '-' + pad(day); }
+  function monthIndex(year, month) { return year * 12 + (month - 1); }
 
-  function dateKey(year, month, day) {
-    return year + '-' + pad(month) + '-' + pad(day);
-  }
-
-  // Calendar date (year/month/day) that an instant falls on in TIME_ZONE.
   function zonedDateParts(instant) {
     var parts = new Intl.DateTimeFormat('en-US', {
-      timeZone: TIME_ZONE,
-      year: 'numeric',
-      month: 'numeric',
-      day: 'numeric'
+      timeZone: TIME_ZONE, year: 'numeric', month: 'numeric', day: 'numeric'
     }).formatToParts(instant);
     var result = {};
     parts.forEach(function (part) {
@@ -155,19 +191,12 @@
     return result;
   }
 
-  // Convert a wall-clock time in TIME_ZONE to the matching UTC instant.
   function zonedTimeToInstant(year, month, day, hour, minute) {
     var guess = Date.UTC(year, month - 1, day, hour, minute);
     for (var i = 0; i < 3; i++) {
       var parts = new Intl.DateTimeFormat('en-US', {
-        timeZone: TIME_ZONE,
-        year: 'numeric',
-        month: 'numeric',
-        day: 'numeric',
-        hour: 'numeric',
-        minute: 'numeric',
-        second: 'numeric',
-        hourCycle: 'h23'
+        timeZone: TIME_ZONE, year: 'numeric', month: 'numeric', day: 'numeric',
+        hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23'
       }).formatToParts(new Date(guess));
       var seen = {};
       parts.forEach(function (part) {
@@ -191,14 +220,9 @@
   }
 
   function formatDateLabel(year, month, day) {
-    // Noon UTC keeps the calendar date stable for display purposes.
     var displayDate = new Date(Date.UTC(year, month - 1, day, 12));
     return new Intl.DateTimeFormat('en-US', {
-      timeZone: 'UTC',
-      weekday: 'long',
-      month: 'long',
-      day: 'numeric',
-      year: 'numeric'
+      timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
     }).format(displayDate);
   }
 
@@ -210,11 +234,11 @@
   }
   function zoneShort(zone, instant) {
     var parts = new Intl.DateTimeFormat('en-US', { timeZone: zone, timeZoneName: 'short' }).formatToParts(instant || new Date());
-    for (var i=0;i<parts.length;i++) if (parts[i].type==='timeZoneName') return parts[i].value;
+    for (var i = 0; i < parts.length; i++) if (parts[i].type === 'timeZoneName') return parts[i].value;
     return zone;
   }
   function summaryText(slot) {
-    var end = new Date(slot.instant.getTime() + SLOT_MINUTES*60000);
+    var end = new Date(slot.instant.getTime() + SLOT_MINUTES * 60000);
     var local = formatInstantDate(slot.instant, VISITOR_ZONE) + ' at ' + formatInstantTime(slot.instant, VISITOR_ZONE) + '\u2013' + formatInstantTime(end, VISITOR_ZONE) + ' ' + zoneShort(VISITOR_ZONE, slot.instant) + ' (your time)';
     if (SAME_ZONE) return local;
     return local + ' \u00b7 ' + formatInstantDate(slot.instant, TIME_ZONE) + ' at ' + formatInstantTime(slot.instant, TIME_ZONE) + '\u2013' + formatInstantTime(end, TIME_ZONE) + ' ET (Sean\u2019s time)';
@@ -234,20 +258,21 @@
   }
 
   function showStep(step) {
-    [dateStep, timeStep, detailsStep, successStep].forEach(function (section) {
+    [pickerStep, detailsStep, successStep].forEach(function (section) {
       section.hidden = section !== step;
     });
     window.scrollTo(0, 0);
   }
 
-  function renderDates() {
+  // Work out which dates are bookable right now, and therefore which
+  // months may be viewed at all: from the current ET month through the
+  // month containing the furthest bookable date. Nothing beyond that
+  // is ever shown.
+  function computeBookable() {
     var now = new Date();
     var today = zonedDateParts(now);
-    var rendered = 0;
-
-    // Today (Eastern) through 9 days ahead; weekdays only; nothing past
-    // Jan 31, 2027; a date shows only if a slot on it clears the
-    // 16-hour minimum notice.
+    bookable = {};
+    var furthest = null;
     for (var offset = 0; offset <= 9; offset++) {
       var cursor = new Date(Date.UTC(today.year, today.month - 1, today.day + offset, 12));
       var year = cursor.getUTCFullYear();
@@ -255,38 +280,79 @@
       var day = cursor.getUTCDate();
       var weekday = cursor.getUTCDay();
       var key = dateKey(year, month, day);
-
       if (weekday === 0 || weekday === 6) continue;
       if (key > LAST_BOOKABLE_DATE) continue;
       if (slotsForDate(year, month, day, now).length === 0) continue;
-
-      (function (y, m, d, k) {
-        var button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'choice';
-        button.innerHTML = '';
-        button.appendChild(document.createTextNode(formatDateLabel(y, m, d)));
-        var detail = document.createElement('span');
-        detail.className = 'detail';
-        detail.textContent = SAME_ZONE ? '20-minute session' : '20-minute session \u00b7 date shown in Sean\u2019s Eastern Time';
-        button.appendChild(detail);
-        button.addEventListener('click', function () {
-          selectedDate = k;
-          selectedSlot = null;
-          renderTimes(y, m, d);
-          showStep(timeStep);
-        });
-        dateChoices.appendChild(button);
-      })(year, month, day, key);
-
-      rendered++;
+      bookable[key] = { year: year, month: month, day: day };
+      furthest = { year: year, month: month };
     }
+    minYear = today.year; minMonth = today.month;
+    if (furthest) { maxYear = furthest.year; maxMonth = furthest.month; }
+    else { maxYear = minYear; maxMonth = minMonth; }
+    viewYear = minYear; viewMonth = minMonth;
+    noDates.hidden = Object.keys(bookable).length !== 0;
+  }
 
-    noDates.hidden = rendered !== 0;
+  function renderCalendar() {
+    monthTitle.textContent = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'UTC', month: 'long', year: 'numeric'
+    }).format(new Date(Date.UTC(viewYear, viewMonth - 1, 1, 12)));
+
+    var viewIdx = monthIndex(viewYear, viewMonth);
+    prevMonthBtn.disabled = viewIdx <= monthIndex(minYear, minMonth);
+    nextMonthBtn.disabled = viewIdx >= monthIndex(maxYear, maxMonth);
+
+    calGrid.innerHTML = '';
+    ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(function (name) {
+      var head = document.createElement('div');
+      head.className = 'cal-head';
+      head.textContent = name;
+      calGrid.appendChild(head);
+    });
+
+    var firstWeekday = new Date(Date.UTC(viewYear, viewMonth - 1, 1, 12)).getUTCDay();
+    var daysInMonth = new Date(Date.UTC(viewYear, viewMonth, 0, 12)).getUTCDate();
+    var i, cell, num;
+    for (i = 0; i < firstWeekday; i++) {
+      cell = document.createElement('div');
+      cell.className = 'cal-day empty';
+      calGrid.appendChild(cell);
+    }
+    for (var day = 1; day <= daysInMonth; day++) {
+      (function (d) {
+        var key = dateKey(viewYear, viewMonth, d);
+        var isBookable = Object.prototype.hasOwnProperty.call(bookable, key);
+        num = document.createElement('span');
+        num.className = 'num';
+        num.textContent = d;
+        if (isBookable) {
+          cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = 'cal-day available' + (selectedDate === key ? ' selected' : '');
+          cell.setAttribute('aria-label', 'Available: ' + formatDateLabel(viewYear, viewMonth, d));
+          cell.setAttribute('aria-pressed', selectedDate === key ? 'true' : 'false');
+          cell.appendChild(num);
+          cell.addEventListener('click', function () {
+            selectedDate = key;
+            selectedSlot = null;
+            renderCalendar();
+            renderTimes(viewYear, viewMonth, d);
+          });
+        } else {
+          cell = document.createElement('div');
+          cell.className = 'cal-day unavailable';
+          cell.setAttribute('aria-label', 'Unavailable: ' + formatDateLabel(viewYear, viewMonth, d));
+          cell.appendChild(num);
+        }
+        calGrid.appendChild(cell);
+      })(day);
+    }
   }
 
   function renderTimes(year, month, day) {
     var slots = slotsForDate(year, month, day, new Date());
+    timesPlaceholder.hidden = true;
+    selectedDateText.hidden = false;
     selectedDateText.textContent = formatDateLabel(year, month, day) + (SAME_ZONE ? ' (Eastern Time).' : ' in Sean\u2019s Eastern Time \u2014 times below are shown in your timezone (' + VISITOR_ZONE + ').');
     timeChoices.innerHTML = '';
 
@@ -314,6 +380,16 @@
     noTimes.hidden = slots.length !== 0;
   }
 
+  function shiftMonth(delta) {
+    var idx = monthIndex(viewYear, viewMonth) + delta;
+    if (idx < monthIndex(minYear, minMonth) || idx > monthIndex(maxYear, maxMonth)) return;
+    viewYear = Math.floor(idx / 12);
+    viewMonth = (idx % 12) + 1;
+    renderCalendar();
+  }
+  prevMonthBtn.addEventListener('click', function () { shiftMonth(-1); });
+  nextMonthBtn.addEventListener('click', function () { shiftMonth(1); });
+
   function showError(message, withFallback) {
     formError.innerHTML = '';
     formError.appendChild(document.createTextNode(message + (withFallback ? ' ' : '')));
@@ -331,12 +407,8 @@
     formError.style.display = 'none';
   }
 
-  document.getElementById('backToDates').addEventListener('click', function () {
-    showStep(dateStep);
-  });
-
-  document.getElementById('backToTimes').addEventListener('click', function () {
-    showStep(timeStep);
+  document.getElementById('backToPicker').addEventListener('click', function () {
+    showStep(pickerStep);
   });
 
   bookingForm.addEventListener('submit', function (event) {
@@ -349,7 +421,7 @@
 
     if (!selectedDate || !selectedSlot) {
       showError('Please choose a date and time first.');
-      showStep(dateStep);
+      showStep(pickerStep);
       return;
     }
     if (!firstName) {
@@ -398,7 +470,8 @@
   document.getElementById('tzNote').textContent = SAME_ZONE
     ? 'Weekdays only. Times shown in your timezone (' + VISITOR_ZONE + ').'
     : 'Weekdays only. Times shown in your timezone (' + VISITOR_ZONE + '), with Sean\u2019s Eastern Time alongside.';
-  renderDates();
+  computeBookable();
+  renderCalendar();
 })();
 </script>
 </body>
