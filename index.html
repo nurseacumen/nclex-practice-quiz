@@ -65,7 +65,7 @@ async function post(url,body){const r=await fetch(url,{method:'POST',headers:{'C
 // Auth check: recovery 'list' validates email+code without creating a session (no auth-only mode in quiz-v2 yet; see server spec).
 $('loginBtn').onclick=async()=>{email=$('email').value.trim().toLowerCase();code=$('code').value.trim();
  $('loginErr').style.display='none';
- try{const d=await post(RECOVERY,{mode:'list',code,email,quizKey:'ngn-demo'});
+ try{const d=await post(RECOVERY,{mode:'list',code,email,quizKey:'five'});
   sessionStorage.setItem('nacEmail',email);sessionStorage.setItem('nacCode',code);
   $('login').style.display='none';$('dash').style.display='block';
   $('welcome').textContent='Signed in as '+email;
