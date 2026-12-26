@@ -15,6 +15,8 @@
     '.ngn-table th{background:#EAF2FA;color:#043E7D;font-family:Montserrat,sans-serif;font-size:.8rem}' +
     '.ngn-table td:first-child{text-align:left}' +
     '.ngn-table input{width:20px;height:20px;accent-color:#046EC4}' +
+    '.option{display:flex;align-items:flex-start;text-align:left}' +
+    '.option input[type=radio],.option input[type=checkbox]{width:auto;height:auto;margin:2px 8px 0 0;flex:0 0 auto;accent-color:#046EC4}' +
     '.ngn-cloze select{padding:8px;border:1px solid #046EC4;border-radius:6px;font-size:.95rem;max-width:100%;margin:2px 0}' +
     '.ngn-count{font-weight:700;color:#046EC4;margin-bottom:8px}' +
     '.ngn-order-btn{display:block;width:100%;text-align:left;padding:12px;margin-bottom:8px;border:1px solid #c4cdd5;border-radius:8px;background:#fff;cursor:pointer;font-size:.95rem}' +
