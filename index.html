@@ -62,15 +62,17 @@ let email='',code='',token='',questions=[];var accessCode='',learnerEmail='',att
 const $=id=>document.getElementById(id);
 const deviceId=()=>{let i=localStorage.getItem('quizDeviceId');if(!i){i=crypto.randomUUID();localStorage.setItem('quizDeviceId',i)}return i};
 async function post(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Request failed');return d}
-// Auth check: recovery 'list' validates email+code without creating a session (no auth-only mode in quiz-v2 yet; see server spec).
+// Auth check: quiz-v2 mode:'auth' (root/standard accepted, else bank decrypt check). Recovery only for Resume listing, non-blocking.
 $('loginBtn').onclick=async()=>{email=$('email').value.trim().toLowerCase();code=$('code').value.trim();
  $('loginErr').style.display='none';
- try{const d=await post(RECOVERY,{mode:'list',code,email,quizKey:'five'});
+ try{await post(API,{mode:'auth',email,code});
   sessionStorage.setItem('nacEmail',email);sessionStorage.setItem('nacCode',code);
   $('login').style.display='none';$('dash').style.display='block';
   $('welcome').textContent='Signed in as '+email;
-  if(d.sessions&&d.sessions.length){$('resumeBtn').style.display='block';
-   $('resumeBtn').onclick=()=>{$('resumeList').innerHTML=d.sessions.map(s=>'<p class="note">'+new Date(s.createdAt).toLocaleString()+' • '+s.count+' questions — resume from the NGN demo page for now.</p>').join('')};}
+  try{const d=await post(RECOVERY,{mode:'list',code,email,quizKey:'five'});
+   if(d.sessions&&d.sessions.length){$('resumeBtn').style.display='block';
+    $('resumeBtn').onclick=()=>{$('resumeList').innerHTML=d.sessions.map(s=>'<p class="note">'+new Date(s.createdAt).toLocaleString()+' • '+s.count+' questions — resume from the NGN demo page for now.</p>').join('')};}}
+  catch(e){/* Resume unavailable (e.g. root code) — dashboard still loads */}
  }catch(e){$('loginErr').textContent=e.message;$('loginErr').style.display='block'}};
 function rule(){const m=$('fMod').value,c=Number($('fCount').value);
  $('countRule').textContent=(m!=='standalone')?'NGN/cluster practice needs at least 10 questions so a full cluster or NGN set can propagate — count will be raised to 10.':'';
