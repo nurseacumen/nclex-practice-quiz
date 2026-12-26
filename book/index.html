@@ -72,6 +72,7 @@
 <main class="container">
   <h1>Book a 20-minute session</h1>
   <p class="subtitle description">A focused 20-minute coaching conversation with Sean Kennard, RN, of Nurse Acumen. Come as you are — bring your questions about the NCLEX, your study approach, or your next step, and we'll make a clear plan together. One step at a time. 🙏🏾</p>
+  <p class="description"><strong>Booking is open through <span id="lastBookableDate">March 31, 2027</span>.</strong></p>
 
   <!-- Step 1+2: calendar grid (left) + time slots column (right) -->
   <section id="pickerStep" aria-labelledby="pickerHeading">
@@ -145,6 +146,9 @@
   var MIN_NOTICE_MS = 16 * 60 * 60 * 1000;
   var MAX_ADVANCE_MS = 9 * 24 * 60 * 60 * 1000;
   var LAST_BOOKABLE_DATE = '2027-03-31';
+  // Keep the visible end date in step with LAST_BOOKABLE_DATE.
+  document.getElementById('lastBookableDate').textContent = new Date(LAST_BOOKABLE_DATE + 'T12:00:00Z')
+    .toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
   // Note: the maximum of 4 bookings per day is enforced server-side by
   // the book-20 function, along with final availability checks.
 
