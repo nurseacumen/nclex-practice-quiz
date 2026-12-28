@@ -61,7 +61,7 @@
         if (c) c.textContent = 'Selected ' + sel.length + ' of ' + q.n;
       }
       answers[q.id] = sel;
-      if (typeof saveAnswer === 'function' && (q.type === 'single' || q.type === 'multiple')) saveAnswer(q.id, sel);
+      if (typeof saveAnswer === 'function' && (q.type === 'single' || q.type === 'multiple' || q.type === 'selectN')) saveAnswer(q.id, sel);
     });
   }
 
@@ -90,12 +90,23 @@
     parts.forEach(function (part, i) {
       p.appendChild(document.createTextNode(part));
       if (i < q.blanks.length) {
-        var sel = document.createElement('select');
+        var sel = document.createElement('select'); sel.dataset.blank = i;
         sel.innerHTML = '<option value="">Select…</option>' + q.blanks[i].options.map(function (o, oi) {
           return '<option value="' + oi + '">' + esc(o) + '</option>'; }).join('');
         sel.onchange = function () { answers[q.id][i] = sel.value === '' ? null : Number(sel.value); };
         p.appendChild(sel);
       }
+    });
+    // Fallback: blanks without a {{n}} placeholder still get a dropdown.
+    q.blanks.forEach(function (b, bi) {
+      if (p.querySelector('select[data-blank="' + bi + '"]')) return;
+      var lab = document.createElement('span');
+      lab.textContent = ' (' + (bi + 1) + ') ';
+      var sel = document.createElement('select'); sel.dataset.blank = bi;
+      sel.innerHTML = '<option value="">Select…</option>' + b.options.map(function (o, oi) {
+        return '<option value="' + oi + '">' + esc(o) + '</option>'; }).join('');
+      sel.onchange = function () { answers[q.id][bi] = sel.value === '' ? null : Number(sel.value); };
+      p.appendChild(lab); p.appendChild(sel);
     });
     div.appendChild(p);
   }
@@ -138,7 +149,7 @@
     var wrap = document.getElementById('questions'); wrap.innerHTML = '';
     questions.forEach(function (q, i) {
       var div = document.createElement('div'); div.className = 'question';
-      div.innerHTML = '<div class="qnum">Question ' + (i + 1) + ' • ' + (LABELS[q.type] || q.type) + '</div>' +
+      div.innerHTML = '<div class="qnum">' + esc(q.clusterLabel || ('Question ' + (i + 1))) + ' • ' + (LABELS[q.type] || q.type) + '</div>' +
         (q.type === 'cloze' ? '' : '<div class="stem">' + esc(q.stem) + '</div>');
       if (q.type === 'selectN') {
         var c = document.createElement('p'); c.className = 'ngn-count';
@@ -204,7 +215,7 @@
       var div = document.createElement('div'); div.className = 'question';
       var full = r._points === r._max, none = r._points === 0;
       div.style.borderLeftColor = full ? '#2e7d32' : (none ? '#b02a37' : '#FF914D');
-      var body = '<div class="qnum">Question ' + (i + 1) + ' • ' +
+      var body = '<div class="qnum">' + esc(r.clusterLabel || ('Question ' + (i + 1))) + ' • ' +
         (full ? 'Correct' : none ? 'Incorrect' : 'Partial credit') +
         ' • <span class="ngn-points">' + r._points + '/' + r._max + ' pts</span></div>' +
         '<div class="stem">' + esc(r.stem) + '</div>';
@@ -218,8 +229,8 @@
         body += '<p><strong>Your answer:</strong> ' + letters(r.selected) + '</p>';
         if (!full) body += '<p><strong>Correct answer:</strong> ' + letters(r.correct) + '</p>';
       }
-      if (!full && r.rationale)
-        body += '<p style="margin-top:10px"><strong>S.E.A.N. Strategy rationale:</strong> ' + esc(r.rationale) + '</p>';
+      if (!full && r.rationale && !window.__hideRationales)
+        body += '<p style="margin-top:10px"><strong>Rationale:</strong> ' + esc(r.rationale) + '</p>';
       div.innerHTML = body; wrap.appendChild(div);
     });
     done.after(wrap);

@@ -30,16 +30,16 @@ button:disabled{background:#8a97a3;cursor:not-allowed}.ghost{background:#fff;col
 <button id="resumeBtn" class="ghost" style="display:none">RESUME PREVIOUS ATTEMPT</button>
 <div id="resumeList"></div></div>
 
-<div class="card"><h2>Quiz</h2><p class="note">Standalone multiple-choice and select-all questions always propagate randomly. <span class="badge live">LIVE</span> = works today. <span class="badge pend">PENDING SERVER</span> = selectable now, enforced after the quiz-v2 filter patch (spec written, not faked).</p>
+<div class="card"><h2>Quiz</h2><p class="note">Standalone multiple-choice and select-all questions always propagate randomly. Filters are enforced by the server; case clusters propagate as whole cases (a–f) with the patient chart.</p>
 <div class="grid">
 <div><label>Question count <span class="badge live">LIVE</span></label><select id="fCount"><option>1</option><option>5</option><option selected>10</option><option>15</option><option>25</option><option>50</option><option>75</option><option>100</option></select></div>
-<div><label>Difficulty <span class="badge pend">PENDING SERVER</span></label><select id="fDiff"><option>Any</option><option>Knowledge</option><option>Comprehension</option><option>Application</option><option>Analysis</option><option>Triage</option></select></div>
-<div><label>Topic <span class="badge pend">PENDING SERVER</span></label><input id="fTopic" placeholder="e.g. insulin, heart failure"></div>
-<div><label>Client need category <span class="badge pend">PENDING SERVER</span></label><select id="fNeed"><option>Any</option><option>Safe and Effective Care Environment</option><option>Health Promotion and Maintenance</option><option>Psychosocial Integrity</option><option>Physiological Integrity</option></select></div>
-<div><label>Attempt status <span class="badge pend">PENDING SERVER</span></label><select id="fAttempt"><option>Any</option><option>Not attempted</option><option>Attempted — last correct</option><option>Attempted — last incorrect</option><option>Exclude attempted</option></select></div>
-<div><label>Modality <span class="badge live">LIVE</span></label><select id="fMod"><option value="standalone">Standalone MCQ / SATA (random)</option><option value="ngn">NGN demo set (matrix, cloze, select-N)</option><option value="cluster">Case clusters (80.a–80.f)</option></select></div>
-<div><label>Polarity <span class="badge pend">PENDING SERVER</span></label><select id="fPol"><option>Any</option><option>Positive only</option><option>Negative only</option></select></div>
-<div><label>Topic flags <span class="badge pend">PENDING SERVER</span></label><select id="fFlag"><option>Any</option><option>Names a medication</option><option>Names a procedure/treatment</option><option>Names a medical diagnosis</option></select></div>
+<div><label>Difficulty</label><select id="fDiff"><option>Any</option><option>Knowledge</option><option>Comprehension</option><option>Application</option><option>Analysis</option><option>Triage</option></select></div>
+<div><label>Topic</label><input id="fTopic" placeholder="e.g. insulin, heart failure"></div>
+<div><label>Client need category</label><select id="fNeed"><option>Any</option><option>Safe and Effective Care Environment</option><option>Health Promotion and Maintenance</option><option>Psychosocial Integrity</option><option>Physiological Integrity</option></select></div>
+<div><label>Attempt status</label><select id="fAttempt"><option>Any</option><option>Not attempted</option><option>Attempted — last correct</option><option>Attempted — last incorrect</option><option>Exclude attempted</option></select></div>
+<div><label>Modality <span class="badge live">LIVE</span></label><select id="fMod"><option value="standalone">Standalone MCQ / SATA (random)</option><option value="ngn">NGN demo set (matrix, cloze, select-N)</option><option value="cluster">Case clusters (whole case, a–f)</option></select></div>
+<div><label>Polarity</label><select id="fPol"><option>Any</option><option>Positive only</option><option>Negative only</option></select></div>
+<div><label>Topic flags</label><select id="fFlag"><option>Any</option><option>Names a medication</option><option>Names a procedure/treatment</option><option>Names a medical diagnosis</option></select></div>
 <div><label>Timing <span class="badge live">LIVE</span></label><select id="fTime"><option>Untimed</option><option>Timed (1.5 min/question)</option></select></div>
 <div><label>Rationale release <span class="badge live">LIVE</span></label><select id="fRat"><option value="end">At end (review)</option><option value="hide">Hide rationales</option></select></div>
 </div>
@@ -76,23 +76,26 @@ $('loginBtn').onclick=async()=>{email=$('email').value.trim().toLowerCase();code
   catch(e){/* Resume unavailable (e.g. root code) — dashboard still loads */}
  }catch(e){$('loginErr').textContent=e.message;$('loginErr').style.display='block'}};
 function rule(){const m=$('fMod').value,c=Number($('fCount').value);
- $('countRule').textContent=(m!=='standalone')?'NGN/cluster practice needs at least 10 questions so a full cluster or NGN set can propagate — count will be raised to 10.':'';
+ $('countRule').textContent=m==='cluster'?'Case clusters need at least 10 questions and propagate as whole cases (6 questions each), so your quiz may run a few questions over the count you pick.':(m==='ngn'?'NGN practice needs at least 10 questions so the full NGN set can propagate — count will be raised to 10.':'');
  return (m!=='standalone'&&c<10)?10:c}
 $('fMod').onchange=rule;$('fCount').onchange=rule;
 // Collapsible tabbed chart (case shell component, demo-wired)
-function chartPanel(tabs){const d=document.createElement('details');d.className='chart';d.open=true;
- d.innerHTML='<summary>Patient chart — tap to show/hide</summary>';
+function chartPanel(tabs,title){const d=document.createElement('details');d.className='chart';d.open=true;
+ d.innerHTML='<summary></summary>';d.querySelector('summary').textContent=(title?title+' — patient chart':'Patient chart')+' — tap to show/hide';
  const bar=document.createElement('div');bar.className='tabs';const body=document.createElement('div');body.className='tabbody';
  Object.keys(tabs).forEach((k,i)=>{const b=document.createElement('button');b.textContent=k;if(!i){b.className='on';body.textContent=tabs[k]}
   b.onclick=()=>{bar.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');body.textContent=tabs[k]};bar.appendChild(b)});
  d.append(bar,body);return d}
 $('startBtn').onclick=async()=>{$('dashErr').style.display='none';const mod=$('fMod').value;let count=rule();
- const quizKey=mod==='ngn'?'ngn-demo':'set'+count;
- if(mod==='cluster'){$('dashErr').textContent='Case clusters are pending the case-shell server patch — try the NGN demo set today.';$('dashErr').style.display='block';return}
- try{const d=await post(API,{code,email,deviceId:deviceId(),quizKey,count:mod==='ngn'?6:count});
+ const filters={difficulty:$('fDiff').value,topic:$('fTopic').value.trim(),clientNeed:$('fNeed').value,
+  attemptStatus:$('fAttempt').value,modality:mod,polarity:$('fPol').value,
+  flags:$('fFlag').value==='Any'?[]:[$('fFlag').value]};
+ window.__hideRationales=$('fRat').value==='hide';
+ try{const d=await post(API,{code,email,deviceId:deviceId(),quizKey:'custom',count,filters});
   questions=d.questions;token=d.attemptToken;accessCode=code;learnerEmail=email;attemptToken=token;
   $('dash').style.display='none';$('runner').style.display='block';$('done').innerHTML='';
-  $('chartDemo').replaceChildren(chartPanel({Notes:'Demo chart — case exhibits will live here (80.a · 1 of 6 style).',Vitals:'—',Labs:'—',Orders:'—'}));
+  const panels=(d.clusters||[]).map(c=>chartPanel(Object.fromEntries((c.exhibits||[]).map(e=>[e.tab,e.content])),c.title));
+  $('chartDemo').replaceChildren(...panels);
   renderQuestions();
   if($('fTime').value.startsWith('Timed')){let s=questions.length*90;clearInterval(timerInt);
    timerInt=setInterval(()=>{$('timer').textContent='Time left '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(--s<0)clearInterval(timerInt)},1000)}
@@ -108,10 +111,7 @@ function renderQuestions(){const w=$('questions');w.innerHTML='';$('finishBtn').
 async function saveAnswer(id,sel){try{await post(API,{mode:'save',code,email,attemptToken:token,itemId:id,selected:sel})}catch(e){console.error(e)}}
 $('finishBtn').onclick=async()=>{const answers=questions.map(q=>({id:q.id,selected:window.NGNRender&&window.NGNRender.collect?window.NGNRender.collect(q):[...document.querySelectorAll('input[name="q'+q.id+'"]:checked')].map(e=>Number(e.value)+1)}));
  try{const d=await post(API,{mode:'submit',code,email,attemptToken:token,answers});const r=d.review;
-  // interim attempt storage: localStorage per email, keyed by bankId (newId crosswalk server-side later)
-  const key='nacAttempts:'+email;const hist=JSON.parse(localStorage.getItem(key)||'{}');
-  (r.results||[]).forEach(x=>hist[x.itemId]={correct:!!x.isCorrect,at:Date.now()});localStorage.setItem(key,JSON.stringify(hist));
-  $('done').innerHTML='<h2>Score: '+r.percentage+'% ('+r.score+' of '+r.total+' points)</h2>'+(r.results||[]).map((x,i)=>'<div class="question"><div class="qnum">Question '+(i+1)+' • '+(x.points??'')+'/'+(x.maxPoints??'')+' pts</div><div>'+(x.stem||'')+'</div>'+($('fRat').value==='end'&&x.rationale?'<p><strong>Rationale:</strong> '+x.rationale+'</p>':'')+'</div>').join('');
+  $('done').innerHTML='<h2>Score: '+r.percentage+'% ('+r.score+' of '+r.total+' points)</h2>'+(r.results||[]).map((x,i)=>'<div class="question"><div class="qnum">'+(x.clusterLabel||('Question '+(i+1)))+' • '+(x.points??'')+'/'+(x.maxPoints??'')+' pts</div><div>'+(x.stem||'')+'</div>'+($('fRat').value==='end'&&x.rationale?'<p><strong>Rationale:</strong> '+x.rationale+'</p>':'')+'</div>').join('');
  }catch(e){alert(e.message)}};
 $('backBtn').onclick=()=>{$('runner').style.display='none';$('dash').style.display='block';clearInterval(timerInt)};
 </script></body></html>
